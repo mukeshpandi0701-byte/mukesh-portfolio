@@ -36,6 +36,7 @@ test("opening can be skipped and hands off to the approved hero assets", async (
     const media = document.querySelector<HTMLVideoElement>(".intro-video video");
     return Boolean(media && media.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA);
   });
+  await expect(video).toHaveAttribute("data-playing", "true", { timeout: 5_000 });
   await page.screenshot({ path: resolve(screenshots, "intro-1920x1080.png") });
   await expect(intro.locator(".intro-three-quarter")).toHaveCount(0);
   await page.getByRole("button", { name: /skip introduction/i }).click();
@@ -55,7 +56,7 @@ test("video opening choreographs the walk, title and hero handoff", async ({ bro
   await expect(intro).toBeVisible();
   await page.waitForFunction(() => {
     const video = document.querySelector<HTMLVideoElement>(".intro-video video");
-    return Boolean(video && video.currentTime > 0.35);
+    return Boolean(video && video.dataset.playing === "true" && video.currentTime > 0.35);
   }, { timeout: 5_000 });
   await page.screenshot({ path: resolve(screenshots, "entrance-opening-1440x900.png") });
   await page.waitForFunction(() => {
@@ -90,14 +91,18 @@ test("mobile entrance keeps the complete video height in frame", async ({ page }
   });
   const presentation = await page.locator(".intro-video video").evaluate((video: HTMLVideoElement) => ({
     objectFit: getComputedStyle(video).objectFit,
-    width: video.getBoundingClientRect().width,
+    videoWidth: video.videoWidth,
+    videoHeight: video.videoHeight,
+    top: video.getBoundingClientRect().top,
     height: video.getBoundingClientRect().height,
-    viewportWidth: window.innerWidth,
     viewportHeight: window.innerHeight,
+    bottom: video.getBoundingClientRect().bottom,
+    sourceHeightVisible: video.getBoundingClientRect().height / Math.max(video.getBoundingClientRect().width / video.videoWidth, video.getBoundingClientRect().height / video.videoHeight),
   }));
   expect(presentation.objectFit).toBe("cover");
-  expect(Math.abs(presentation.width - presentation.viewportWidth)).toBeLessThanOrEqual(1);
-  expect(Math.abs(presentation.height - presentation.viewportHeight)).toBeLessThanOrEqual(1);
+  expect(presentation.top).toBeGreaterThanOrEqual(presentation.viewportHeight * 0.045);
+  expect(presentation.bottom).toBeLessThanOrEqual(presentation.viewportHeight * 0.955);
+  expect(presentation.sourceHeightVisible).toBeGreaterThanOrEqual(presentation.videoHeight - 1);
   await page.screenshot({ path: resolve(screenshots, "entrance-mobile-390x844.png") });
   await page.getByRole("button", { name: /skip introduction/i }).click();
 });

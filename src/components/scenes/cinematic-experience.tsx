@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowUpRight, Laptop, Menu, Moon, Sun, X } from "lucide-react";
 import { gsap } from "@/lib/gsap";
@@ -43,6 +43,7 @@ export function CinematicExperience() {
   const [themeReady, setThemeReady] = useState(false);
   const { theme, resolvedTheme, setTheme } = useTheme();
   useCinematicSceneController();
+  const handleIntroPlaybackFailure = useCallback(() => { introTimeline.current?.timeScale(2.2); }, []);
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => setThemeReady(true));
@@ -70,7 +71,8 @@ export function CinematicExperience() {
       setIntroVisible(false);
     };
     scope.dataset.introActive = "true";
-    introSafetyTimer.current = window.setTimeout(() => { introTimeline.current?.kill(); close(); }, introIsVideo ? 8000 : 4200);
+    const introDuration = introCharacter.kind === "video" ? introCharacter.durationSeconds ?? 6 : 4.2;
+    introSafetyTimer.current = window.setTimeout(() => { introTimeline.current?.kill(); close(); }, introIsVideo ? (introDuration + 1.8) * 1000 : 4200);
     try {
       const context = gsap.context(() => {
         const timeline = gsap.timeline({ onComplete: close });
@@ -82,11 +84,12 @@ export function CinematicExperience() {
           timeline.fromTo(".intro-side-character", { opacity: 0, scale: 1.015 }, { opacity: 1, scale: 1, duration: 0.3, ease: "power2.out" }, 0.08)
             .fromTo(".intro-word", { yPercent: 120, rotateX: -22 }, { yPercent: 0, rotateX: 0, duration: 0.82, stagger: 0.035, ease: "power4.out" }, 0.88);
           if (small) timeline.to(".intro-video .cinematic-media__video", { objectPosition: "50% center", duration: 2.35, ease: "power1.inOut" }, 0.15);
-          timeline.call(() => { scope.dataset.introHandoff = "true"; }, undefined, duration - 1.15)
-            .fromTo(".dock-wrap", { y: -14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.48, ease: "power2.out" }, duration - 1.12)
-            .to(".intro-video", { xPercent: small ? 11 : 25, scale: small ? 0.46 : 0.84, transformOrigin: "center bottom", duration: 0.64, ease: "power2.inOut" }, duration - 1.12)
-            .to(".intro-screen", { backgroundColor: "var(--background)", duration: 1.08, ease: "power1.inOut" }, duration - 1.12)
-            .to(".intro-title", { yPercent: -8, opacity: 0, duration: 0.34, ease: "power2.in" }, duration - 0.9)
+          const handoffStart = duration - 0.64;
+          timeline.call(() => { scope.dataset.introHandoff = "true"; }, undefined, handoffStart)
+            .fromTo(".dock-wrap", { y: -14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.48, ease: "power2.out" }, handoffStart + 0.04)
+            .to(".intro-video", { xPercent: small ? 11 : 25, scale: small ? 0.46 : 0.84, transformOrigin: "center bottom", duration: 0.64, ease: "power2.inOut" }, handoffStart)
+            .to(".intro-screen", { backgroundColor: "var(--background)", duration: 0.88, ease: "power1.inOut" }, handoffStart)
+            .to(".intro-title", { yPercent: -8, opacity: 0, duration: 0.34, ease: "power2.in" }, duration - 0.48)
             .to(".intro-screen", { clipPath: "inset(0 0 100% 0)", duration: 0.56, ease: "power4.inOut" }, duration - 0.04);
         } else {
           timeline.fromTo(".intro-side-character", { xPercent: 24, opacity: 0, scale: 0.96 }, { xPercent: 0, opacity: 1, scale: 1, duration: 0.62, ease: "power3.out" }, "-=0.12")
@@ -122,7 +125,7 @@ export function CinematicExperience() {
   };
   const cycleTheme = () => setTheme(theme === "light" ? "dark" : theme === "dark" ? "system" : "light");
   return <div ref={controllerRoot} className="cinematic-experience" data-cinematic-root="">
-    {introVisible && <div className={`intro-screen${introIsVideo ? " intro-screen--video" : ""}`} role="region" aria-label="Mukesh portfolio introduction"><div className="intro-grain"/><div className="intro-mark" aria-hidden="true">M<span>.</span></div><CinematicMedia asset={introCharacter} fallbackAsset={characterRegistry.poses.sideWalking} onPlaybackFailure={() => introTimeline.current?.timeScale(2.2)} className={`intro-pose intro-side-character${introIsVideo ? " intro-video" : ""}`} priority placeholderLabel="ENTRANCE CHARACTER POSE"/>{!introIsVideo && <CinematicMedia asset={characterRegistry.poses.threeQuarter} className="intro-pose intro-three-quarter" placeholderLabel="THREE-QUARTER CHARACTER POSE"/>}<div className="intro-title">{"MUKESH".split("").map((letter, index) => <span className="intro-word" key={`${letter}-${index}`}>{letter}</span>)}</div><button className="intro-skip" onClick={skipIntro} type="button">Skip introduction <ArrowUpRight size={14}/></button></div>}
+    {introVisible && <div className={`intro-screen${introIsVideo ? " intro-screen--video" : ""}`} role="region" aria-label="Mukesh portfolio introduction"><div className="intro-grain"/><div className="intro-mark" aria-hidden="true">M<span>.</span></div><CinematicMedia asset={introCharacter} fallbackAsset={characterRegistry.poses.sideWalking} onPlaybackFailure={handleIntroPlaybackFailure} className={`intro-pose intro-side-character${introIsVideo ? " intro-video" : ""}`} priority placeholderLabel="ENTRANCE CHARACTER POSE"/>{!introIsVideo && <CinematicMedia asset={characterRegistry.poses.threeQuarter} className="intro-pose intro-three-quarter" placeholderLabel="THREE-QUARTER CHARACTER POSE"/>}<div className="intro-title">{"MUKESH".split("").map((letter, index) => <span className="intro-word" key={`${letter}-${index}`}>{letter}</span>)}</div><button className="intro-skip" onClick={skipIntro} type="button">Skip introduction <ArrowUpRight size={14}/></button></div>}
     <nav className="dock-wrap" aria-label="Main navigation"><GlassPanel className="dock"><Link href="#top" className="dock-brand" aria-label="Mukesh home">m<span>.</span></Link><div className={`dock-links ${menuOpen ? "open" : ""}`}><a href="#work" onClick={() => setMenuOpen(false)}>Work</a><a href="#about" onClick={() => setMenuOpen(false)}>About</a><a href="#journey" onClick={() => setMenuOpen(false)}>Journey</a><a href="#contact" onClick={() => setMenuOpen(false)}>Contact</a></div><div className="dock-actions"><button className="icon-button" onClick={cycleTheme} title="Cycle light, dark, and system themes" aria-label="Change color theme" type="button">{!themeReady || theme === "system" ? <Laptop size={16}/> : resolvedTheme === "dark" ? <Moon size={16}/> : <Sun size={16}/>}<span className="theme-label">{themeReady ? theme : "system"}</span></button><a className="availability" href="#contact"><i/> Available for a conversation</a><button className="mobile-menu icon-button" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "Close menu" : "Open menu"} type="button">{menuOpen ? <X size={18}/> : <Menu size={18}/>}</button></div></GlassPanel></nav>
 
     <div className="entry-scene" data-cinematic-entry>
