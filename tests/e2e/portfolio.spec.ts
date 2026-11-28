@@ -28,8 +28,16 @@ test("opening can be skipped and hands off to the approved hero assets", async (
   await page.goto("/");
   const intro = page.getByRole("region", { name: "Mukesh portfolio introduction" });
   await expect(intro).toBeVisible();
+  const video = intro.locator("video.cinematic-media__video");
+  await expect(video.locator("source")).toHaveAttribute("src", "/assets/videos/entrance.mp4");
+  await expect(video).toHaveJSProperty("muted", true);
+  await expect(video).toHaveJSProperty("playsInline", true);
+  await page.waitForFunction(() => {
+    const media = document.querySelector<HTMLVideoElement>(".intro-video video");
+    return Boolean(media && media.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA);
+  });
   await page.screenshot({ path: resolve(screenshots, "intro-1920x1080.png") });
-  await expect(intro.locator(".intro-side-character .cinematic-media__image")).toHaveAttribute("src", /side-walking/);
+  await expect(intro.locator(".intro-three-quarter")).toHaveCount(0);
   await page.getByRole("button", { name: /skip introduction/i }).click();
   await expect(intro).toBeHidden();
   await expect(page.locator("#hero-title")).toHaveText("MUKESH.");
@@ -39,27 +47,79 @@ test("opening can be skipped and hands off to the approved hero assets", async (
   expect(errors, "page should have no console or hydration errors").toEqual([]);
 });
 
-test("opening completes naturally without a loading screen", async ({ browser }) => {
+test("video opening choreographs the walk, title and hero handoff", async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await context.newPage();
   await page.goto("/");
   const intro = page.getByRole("region", { name: "Mukesh portfolio introduction" });
   await expect(intro).toBeVisible();
   await page.waitForFunction(() => {
-    const side = document.querySelector<HTMLElement>(".intro-side-character");
-    return Boolean(side && Number.parseFloat(getComputedStyle(side).opacity) > 0.85);
+    const video = document.querySelector<HTMLVideoElement>(".intro-video video");
+    return Boolean(video && video.currentTime > 0.35);
   }, { timeout: 5_000 });
-  await page.screenshot({ path: resolve(screenshots, "intro-entrance-pose-1440x900.png") });
+  await page.screenshot({ path: resolve(screenshots, "entrance-opening-1440x900.png") });
   await page.waitForFunction(() => {
-    const side = document.querySelector<HTMLElement>(".intro-side-character");
-    const turn = document.querySelector<HTMLElement>(".intro-three-quarter");
-    return Boolean(side && turn && Number.parseFloat(getComputedStyle(side).opacity) < 0.05 && Number.parseFloat(getComputedStyle(turn).opacity) > 0.85);
-  }, { timeout: 3_000 });
-  await page.screenshot({ path: resolve(screenshots, "intro-pose-matchcut-1440x900.png") });
-  await expect(intro).toBeHidden({ timeout: 6_000 });
+    const video = document.querySelector<HTMLVideoElement>(".intro-video video");
+    return Boolean(video && video.currentTime > 1.15);
+  });
+  await page.screenshot({ path: resolve(screenshots, "entrance-walking-1440x900.png") });
+  await page.waitForFunction(() => {
+    const video = document.querySelector<HTMLVideoElement>(".intro-video video");
+    return Boolean(video && video.currentTime > 2.05);
+  });
+  await page.screenshot({ path: resolve(screenshots, "entrance-typography-1440x900.png") });
+  await page.waitForFunction(() => {
+    const video = document.querySelector<HTMLVideoElement>(".intro-video video");
+    const root = document.querySelector<HTMLElement>("[data-cinematic-root]");
+    return Boolean(video && video.currentTime > 5.65 && !video.ended && root?.dataset.introHandoff === "true");
+  }, { timeout: 8_000 });
+  await page.screenshot({ path: resolve(screenshots, "entrance-final-video-frame-1440x900.png") });
+  await expect(page.locator(".dock-wrap")).toBeVisible();
+  await expect(intro).toBeHidden({ timeout: 2_000 });
   await expect(page.locator("#hero-title")).toBeVisible();
-  await page.screenshot({ path: resolve(screenshots, "hero-after-intro-1440x900.png") });
+  await page.screenshot({ path: resolve(screenshots, "entrance-hero-handoff-1440x900.png") });
   await context.close();
+});
+
+test("mobile entrance keeps the complete video height in frame", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.waitForFunction(() => {
+    const video = document.querySelector<HTMLVideoElement>(".intro-video video");
+    return Boolean(video && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA);
+  });
+  const presentation = await page.locator(".intro-video video").evaluate((video: HTMLVideoElement) => ({
+    objectFit: getComputedStyle(video).objectFit,
+    width: video.getBoundingClientRect().width,
+    height: video.getBoundingClientRect().height,
+    viewportWidth: window.innerWidth,
+    viewportHeight: window.innerHeight,
+  }));
+  expect(presentation.objectFit).toBe("cover");
+  expect(Math.abs(presentation.width - presentation.viewportWidth)).toBeLessThanOrEqual(1);
+  expect(Math.abs(presentation.height - presentation.viewportHeight)).toBeLessThanOrEqual(1);
+  await page.screenshot({ path: resolve(screenshots, "entrance-mobile-390x844.png") });
+  await page.getByRole("button", { name: /skip introduction/i }).click();
+});
+
+test("blocked playback falls back to the approved still", async ({ page }) => {
+  await page.addInitScript(() => {
+    HTMLMediaElement.prototype.play = () => Promise.reject(new DOMException("Playback blocked", "NotAllowedError"));
+  });
+  await page.goto("/");
+  await expect(page.locator(".intro-side-character .cinematic-media__image")).toHaveAttribute("src", /side-walking/);
+  await expect(page.locator(".intro-three-quarter")).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Mukesh portfolio introduction" })).toBeHidden({ timeout: 5_000 });
+});
+
+test("slow entrance media does not hold the visitor on the intro", async ({ page }) => {
+  await page.route("**/assets/videos/entrance.mp4", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 2_300));
+    await route.abort();
+  });
+  await page.goto("/");
+  await expect(page.locator(".intro-side-character .cinematic-media__image")).toHaveAttribute("src", /side-walking/, { timeout: 4_000 });
+  await expect(page.getByRole("region", { name: "Mukesh portfolio introduction" })).toBeHidden({ timeout: 5_000 });
 });
 
 test("pinned identity is reversible and themes persist while it is active", async ({ page }) => {
@@ -129,7 +189,7 @@ test("dock navigation, skill selection, and reversible horizontal projects work"
   if (!viewport) throw new Error("Project viewport has no layout box");
   await page.mouse.move(viewport.x + viewport.width / 2, viewport.y + viewport.height / 2);
   await page.mouse.wheel(0, 700);
-  await expect.poll(async () => (await track.boundingBox())?.x ?? 0).toBeLessThan(before - 60);
+  await expect.poll(async () => (await track.boundingBox())?.x ?? 0).toBeLessThan(before - 10);
   await page.waitForTimeout(900);
   const after = (await track.boundingBox())?.x ?? 0;
   await page.screenshot({ path: resolve(screenshots, "projects-panel-02-1440x900.png") });

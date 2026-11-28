@@ -1,11 +1,11 @@
 # Cinematic video asset drop
 
-No footage is included yet. Add approved media here only after reviewing it for identity, framing, rights, and web delivery.
+The approved entrance clip is registered in `src/data/assets.ts`. The original video remains unchanged.
 
-- `entrance.webm` — silent VP9/WebM, approximately 2.5–3 seconds.
-- `entrance.mp4` — silent H.264 fallback for browsers that do not support the WebM encode.
-- Provide a matching still poster and configure both ordered sources plus the still fallback in `src/data/assets.ts` / the intro's `CinematicMedia` call.
-- Match the final entrance frame to the hero subject's scale, position, and pose. The production hero portrait remains the handoff frame.
+- `entrance.mp4` — supplied silent H.264, 1280×720 at 24 FPS, approximately six seconds.
+- `entrance-poster.jpg` — first frame extracted from the supplied MP4 for its poster/loading state.
+- The intro uses the approved `character/side-walking.png` cutout if autoplay is rejected, playback fails, or startup exceeds 1.7 seconds.
+- The final standing pose scales and shifts to match the existing full-body hero portrait during the theme-aware handoff.
 - Add head-turn, laptop transition, and rear-exit footage only when approved; keep it silent and provide a poster and still fallback for each.
 - Test alpha-capable WebM on target browsers before relying on transparency. Provide a non-alpha MP4 or PNG fallback.
 
