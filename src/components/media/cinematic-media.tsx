@@ -45,6 +45,7 @@ function VideoSurface({ asset, className, priority, reducedMotion, fallbackAsset
   useEffect(() => {
     const node = video.current;
     if (!node || reducedMotion) return;
+    let disposed = false;
     if (asset.scrollControlled) {
       const host = node.parentElement;
       if (!host) return;
@@ -77,18 +78,21 @@ function VideoSurface({ asset, className, priority, reducedMotion, fallbackAsset
       startupTimer.current = window.setTimeout(() => {
         if (node.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) reportFailure();
       }, asset.startupTimeoutMs ?? 2200);
-      void node.play().catch(reportFailure);
+      void node.play().catch((error: unknown) => {
+        if (disposed || (error instanceof DOMException && error.name === "AbortError")) return;
+        reportFailure();
+      });
     };
     if (!playOnVisible) {
       play();
-      return () => { clearStartupTimer(); node.removeEventListener("playing", onPlaying); node.pause(); };
+      return () => { disposed = true; clearStartupTimer(); node.removeEventListener("playing", onPlaying); node.pause(); };
     }
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) play();
       else node.pause();
     }, { threshold: 0.2 });
     observer.observe(node);
-    return () => { clearStartupTimer(); observer.disconnect(); node.removeEventListener("playing", onPlaying); node.pause(); };
+    return () => { disposed = true; clearStartupTimer(); observer.disconnect(); node.removeEventListener("playing", onPlaying); node.pause(); };
   }, [asset.scrollControlled, asset.startupTimeoutMs, failed, playOnVisible, reducedMotion, reportFailure]);
 
   if (failed && fallbackAsset) return <CinematicMedia asset={fallbackAsset} className={className} placeholderLabel={placeholderLabel} alt={alt} />;

@@ -4,7 +4,7 @@ GSAP and ScrollTrigger own the opening, pinned hero-to-identity transformation a
 
 ## Scene behavior
 
-- **Opening:** monogram and masked MUKESH reveal coordinate with the supplied 6.04-second walking/turning clip. The title enters during the walk; the final standing frame scales and shifts toward the hero character position, the glass dock materializes, and a masked scene handoff reveals the matching hero pose. The source poster remains visible if the clip is slow, blocked, or unsupported; after a short startup timeout, the GSAP timeline speeds through the approved still fallback. The intro is skippable and shown once per tab.
+- **Opening:** monogram and masked MUKESH reveal coordinate with the supplied 6.037-second walking/turning clip. The title enters during the walk; the final turn finishes before the last 0.64-second scale and position move toward the hero character. The glass dock materializes during this handoff, then a masked scene transition reveals the hero. A 4–5% vertical video inset protects the head and feet at landscape and portrait ratios. The intro is skippable and shown once per tab.
 - **Hero to identity:** a finite pin moves and reframes the foreground character and oversized wordmark, fades the architectural layer into noir, and reveals the studio portrait and identity typography.
 - **Projects:** a reversible horizontal track moves through three separate, verified-placeholder project panels with expanding graphic masks.
 - **Journey and finale:** layered approved portraits, large date treatment, and a rooftop/rear-pose close frame the remaining semantic content.

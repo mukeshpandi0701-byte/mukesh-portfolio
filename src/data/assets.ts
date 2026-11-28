@@ -35,7 +35,7 @@ export const characterRegistry = {
       sources: [{ src: "/assets/videos/entrance.mp4", type: "video/mp4" }],
       poster: "/assets/videos/entrance-poster.jpg",
       alt: "Mukesh walks into a soft blush studio and turns to face the camera",
-      durationSeconds: 6.042,
+      durationSeconds: 6.037333,
       startupTimeoutMs: 1700,
     } satisfies VideoMedia as CinematicMediaAsset,
     headTurn: null as CinematicMediaAsset | null,
