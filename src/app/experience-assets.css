@@ -1,5 +1,5 @@
 /* Milestone 3 portrait and pose art direction */
-.intro-screen{background:radial-gradient(ellipse at 72% 42%,rgba(216,167,160,.13),transparent 42%),#111}
+.intro-screen{background:radial-gradient(ellipse at 72% 42%,color-mix(in srgb, var(--accent) 13%, transparent),transparent 42%),#111}
 .intro-title{z-index:2;left:4vw;right:4vw;top:52%;justify-content:center;font-size:clamp(58px,15vw,236px);text-shadow:0 3px 32px rgba(0,0,0,.22)}
 .intro-mark{z-index:5;top:9%;left:10%;font-size:clamp(54px,9vw,130px)}
 .intro-portrait{z-index:0;right:31%;top:7%;width:clamp(210px,35vw,510px);height:88vh;max-height:none;opacity:.72;filter:saturate(.68) contrast(1.04);clip-path:inset(0 round 2px)}
@@ -119,22 +119,155 @@
 .finale .finale-rooftop:after{background:linear-gradient(90deg,#111 0%,rgba(17,17,17,.12) 52%,rgba(17,17,17,.08) 100%)}
 .finale .finale-character{display:none}
 
-/* Typography refinements: preserve the editorial contrast while opening up crowded display type. */
-.cinematic-experience .entry-title{letter-spacing:var(--tracking-display)}
-.identity-title{letter-spacing:-.06em}
-.identity-title em{letter-spacing:var(--tracking-editorial)}
-.project-story__title{letter-spacing:var(--tracking-editorial);text-wrap:balance}
-.beyond h2{letter-spacing:-.065em;text-wrap:balance}
-.finale .finale-note{top:0;left:0;right:auto;max-width:280px;text-align:left;line-height:1.45}
-.finale .finale-link{font-size:clamp(92px,15vw,210px);letter-spacing:var(--tracking-display);margin-top:90px}
-@media(max-width:760px){
- .cinematic-experience .entry-title{letter-spacing:var(--tracking-display)}
- .project-story__title{letter-spacing:-.035em}
- .finale .finale-note{top:auto;right:auto;left:0;bottom:8px;width:min(33vw,132px);max-width:132px;font-size:11px;line-height:1.4;text-align:left}
- .finale .finale-note br{display:none}
- .finale .finale-link{max-width:100%;margin:48px 0 0;font-size:clamp(68px,19vw,82px);line-height:.82;letter-spacing:-.065em}
- .finale .finale-rooftop{right:-5%;width:65%}
+/* Visual refinement v2: editorial type scale and theme-aware glass surfaces. */
+body { font-family: var(--sans); }
+:root, :root.dark { --serif: var(--font-display), Georgia, serif; --sans: var(--font-body), Arial, sans-serif; }
+.intro-screen { background: var(--deep-burgundy); color: var(--ivory-cream); }
+.intro-mark { font-size: clamp(42px, 6vw, 82px); color: var(--ivory-cream); }
+.intro-mark span, .finale-mark span, .case-brand span { color: var(--accent); }
+.intro-title { left: var(--page-gutter); right: var(--page-gutter); justify-content: flex-start; font: 500 clamp(40px, 4.3vw, 62px)/1 var(--serif); letter-spacing: -2px; }
+.intro-skip { color: var(--muted); font: 12px/1.4 var(--sans); letter-spacing: .02em; text-transform: none; }
+.dock-wrap { width: min(1040px, calc(100% - 40px)); }
+.dock.origin-glass { border-radius: 999px; background: color-mix(in srgb, var(--glass-tint), var(--background) 18%); }
+.dock.origin-glass:before { background: radial-gradient(110% 100% at 8% 0%, color-mix(in srgb, var(--ivory-cream), transparent 56%), transparent 45%), linear-gradient(150deg, transparent 30%, color-mix(in srgb, var(--accent), transparent 92%) 56%, transparent 76%); }
+.dock .glass-content { height: 60px; padding-inline: 22px; }
+.dock-brand { font: italic 30px/1 var(--serif); letter-spacing: -.08em; }
+.dock-links { align-items: center; gap: clamp(18px, 2.6vw, 38px); }
+.dock-links a { display: inline-flex; align-items: center; gap: 8px; color: var(--foreground); font: 500 14px/1.2 var(--sans); transition: color .2s, opacity .2s; }
+.dock-links a svg { color: var(--accent); }
+.dock-links a:hover { color: var(--accent); }
+.icon-button { min-width: 40px; min-height: 40px; justify-content: center; border-radius: 999px; }
+.icon-button:focus-visible, .dock-links a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.availability { color: var(--foreground); font: 12px/1.3 var(--sans); }
+.availability i, .live-dot { background: #641C34; box-shadow: 0 0 8px color-mix(in srgb, var(--accent), transparent 50%); }
+.entry-copy { top: 38%; max-width: min(58%, 660px); }
+.entry-title { max-width: 100%; font: 500 clamp(40px, 4.3vw, 62px)/1.04 var(--serif); letter-spacing: -2px; margin: 16px 0 20px; white-space: normal; }
+.entry-title span, .identity-title > span, .project-story__title i { color: var(--accent); }
+.eyebrow, .section-kicker { font: 600 12px/1.4 var(--sans); letter-spacing: .04em; text-transform: none; }
+.entry-deck { font: 500 clamp(18px, 1.55vw, 22px)/1.4 var(--sans); max-width: 440px; }
+.entry-caption { font: 12px/1.65 var(--sans); white-space: normal; max-width: 290px; }
+.entry-footer, .entry-meta, .entry-side, .identity-top, .identity-footer, .project-story__header { font-family: var(--sans); }
+.identity-curtain { background: var(--scene-contrast); color: var(--scene-contrast-text); }
+.identity-title { max-width: 6.2em; font: 500 clamp(28px, 2.8vw, 40px)/1.04 var(--serif); letter-spacing: -1px; margin: 20px 0; }
+.identity-lede { max-width: 34em; font: 400 16px/1.65 var(--sans); color: var(--scene-contrast-text); opacity: .86; }
+.identity-orbit { border-color: color-mix(in srgb, var(--accent), transparent 50%); }
+.identity-orbit div { border-color: color-mix(in srgb, var(--accent), transparent 50%); }
+.identity-role { font: 500 16px/1.35 var(--sans); }
+.identity-role small { font: 400 14px/1.4 var(--serif); color: var(--warm-beige); opacity: 1; }
+.project-story__title { font: 500 clamp(24px, 2.1vw, 30px)/1.15 var(--serif); letter-spacing: -.5px; margin: 18px 0 14px; }
+.project-story__details > p { font: 400 16px/1.65 var(--sans); }
+.project-story__meta { font: 500 12px/1.4 var(--sans); }
+.project-story__placeholder, .project-story__figure { font: 500 12px/1.4 var(--sans); letter-spacing: .04em; }
+.universe { background: var(--surface); }
+.section-head h2, .work-heading h2, .journey-head h2 { font: 500 clamp(28px, 2.8vw, 40px)/1.1 var(--serif); letter-spacing: -.6px; margin-top: 22px; }
+.section-head > p { font: 400 16px/1.55 var(--sans); }
+.universe-center span { font: 500 22px/1.05 var(--serif); }
+.orbit-label { font: 400 14px/1.45 var(--sans); }
+.orbit-label b { font: 600 12px/1.4 var(--sans); color: var(--accent); letter-spacing: .04em; }
+.work-heading > div > p, .project-story__details > p, .journey-track p, .journey-track small, .journey-note, .beyond-composition > p { font-family: var(--sans); font-size: 16px; line-height: 1.65; }
+.project-story__index, .journey-date, .beyond-number, .project-story__header { letter-spacing: .03em; }
+.journey-track h3 { font: 500 22px/1.25 var(--serif); margin-bottom: 8px; }
+.beyond h2 { max-width: 12em; font: 500 clamp(28px, 2.8vw, 40px)/1.12 var(--serif); letter-spacing: -.5px; }
+.beyond-orb span { color: var(--accent); }
+.finale { background: var(--scene-contrast); color: var(--scene-contrast-text); }
+.finale > .section-kicker { color: var(--warm-beige); }
+.finale-note { max-width: 350px; font: 400 16px/1.55 var(--sans); color: var(--warm-beige); }
+.finale-link { max-width: 62%; font: 500 clamp(28px, 2.8vw, 40px)/1.1 var(--serif); letter-spacing: -.5px; margin-left: 5vw; }
+.finale-link em { font-weight: 500; }
+.finale-link > svg { color: var(--accent); }
+.finale-mark { font: italic clamp(48px, 6vw, 82px)/1 var(--serif); }
+.footer-line { border-color: var(--border); color: var(--warm-beige); font: 400 12px/1.5 var(--sans); letter-spacing: .02em; }
+.footer-line a:hover { color: var(--ivory-cream); }
+.case-page h1, .lab-intro h1 { font: 500 clamp(28px, 2.8vw, 40px)/1.1 var(--serif); letter-spacing: -.5px; }
+.case-page p, .lab-page p { font: 400 16px/1.65 var(--sans); }
+.lab-notes h2 { font: 500 clamp(28px, 2.8vw, 40px)/1.1 var(--serif); }
+@media (min-width: 761px) and (max-width: 1024px) {
+  .entry-copy { top: 38%; max-width: 58%; }
+  .entry-title { font-size: 50px; }
+  .identity-title { font-size: 34px; }
+  .section-head h2, .work-heading h2, .journey-head h2, .beyond h2, .finale-link { font-size: 34px; }
+  .project-story__title { font-size: 28px; }
 }
+@media (max-width: 760px) {
+  .dock-wrap { width: calc(100% - 24px); top: 10px; }
+  .dock.origin-glass { border-radius: 22px; }
+  .dock .glass-content { height: 54px; padding-inline: 12px; }
+  .dock-links { top: 62px; gap: 14px; padding: 14px 16px; border-radius: 18px; background: color-mix(in srgb, var(--background), transparent 4%); backdrop-filter: blur(22px); }
+  .dock-links a { font-size: 14px; min-height: 36px; }
+  .dock-links a svg { width: 18px; height: 18px; }
+  .availability { display: none; }
+  .entry-copy { top: max(158px, 22vh); max-width: calc(100% - 40px); }
+  .entry-title { font-size: 40px; line-height: 1.02; margin: 12px 0 14px; }
+  .entry-deck { font-size: 18px; max-width: 20em; }
+  .entry-caption { font-size: 12px; max-width: min(72vw, 270px); }
+  .entry-meta { font-size: 10px; }
+  .entry-footer { font-size: 10px; }
+  .identity-curtain { min-height: 100svh; }
+  .identity-title { font-size: 28px; line-height: 1.08; margin: 14px 0; }
+  .identity-lede { font-size: 14px; }
+  .identity-role { font-size: 14px; }
+  .identity-role small { font-size: 12px; }
+  .project-story__title { font-size: 24px; line-height: 1.15; margin: 12px 0 8px; }
+  .project-story__details > p { font-size: 16px; }
+  .project-story__meta { font-size: 12px; }
+  .project-story__placeholder, .project-story__figure { font-size: 12px; }
+  .section-head h2, .work-heading h2, .journey-head h2, .beyond h2, .finale-link { font-size: 28px; line-height: 1.15; letter-spacing: -.35px; }
+  .section-head > p, .work-heading > div > p, .journey-track p, .journey-track small, .journey-note, .beyond-composition > p, .finale-note { font-size: 16px; }
+  .orbit-label { max-width: 42vw; font-size: 12px; }
+  .orbit-label b { font-size: 12px; }
+  .journey-track h3 { font-size: 22px; }
+  .finale-link { max-width: 78%; margin: 45px 0 0; }
+  .finale-note { top: 18px; max-width: 74%; }
+  .footer-line { font-size: 12px; }
+  .case-page h1, .lab-intro h1, .lab-notes h2 { font-size: 28px; }
+}
+@media (max-width: 390px) {
+  .entry-copy { top: max(150px, 20vh); }
+  .entry-title { font-size: 40px; }
+  .entry-caption { max-width: 68vw; }
+}
+
+/* Resolve legacy selector overrides found in the updated desktop and mobile captures. */
+.cinematic-experience .entry-copy { width: min(100%, 620px); max-width: min(58%, 660px); }
+.cinematic-experience .entry-title { max-width: 100%; font-size: clamp(40px, 4.3vw, 62px); font-weight: 500; line-height: 1.04; letter-spacing: -2px; margin: 16px 0 20px; white-space: normal; }
+.cinematic-experience .entry-caption { position: static; display: block; max-width: 310px; margin: 18px 0 0; font: 12px/1.65 var(--sans); white-space: normal; }
+.cinematic-experience .finale .finale-note { top: 42px; right: auto; left: 0; max-width: min(38%, 360px); text-align: left; }
+.cinematic-experience .finale .finale-link { max-width: 62%; font: 500 clamp(28px, 2.8vw, 40px)/1.1 var(--serif); letter-spacing: -.5px; }
+.cinematic-experience .finale .finale-link em { font-weight: 500; }
+@media (min-width: 761px) and (max-width: 1024px) {
+  .cinematic-experience .entry-title { font-size: 50px; }
+  .cinematic-experience .entry-copy { max-width: 58%; }
+  .cinematic-experience .finale .finale-link { font-size: 34px; }
+}
+@media (max-width: 760px) {
+  .cinematic-experience .entry-copy { top: max(158px, 22vh); width: auto; max-width: calc(100% - 40px); }
+  .cinematic-experience .entry-title { font-size: 40px; line-height: 1.02; margin: 12px 0 14px; }
+  .cinematic-experience .entry-caption { max-width: min(72vw, 270px); margin-top: 12px; }
+  .cinematic-experience .finale .finale-note { top: 18px; right: 0; left: auto; max-width: 74%; text-align: right; }
+  .cinematic-experience .finale .finale-link { max-width: 78%; margin: 45px 0 0; font-size: 28px; line-height: 1.15; }
+}
+/* The closing section is outside the cinematic root, so target its theme styles directly. */
+.finale .finale-note { top: 42px; left: 0; right: auto; max-width: min(38%, 360px); text-align: left; }
+.finale .finale-link { width: 62%; max-width: none; justify-content: flex-start; font: 500 clamp(28px, 2.8vw, 40px)/1.1 var(--serif); letter-spacing: -.5px; margin-left: 5vw; }
+.finale .finale-link em { font-weight: 500; }
+@media (min-width: 761px) and (max-width: 1024px) { .finale .finale-link { font-size: 34px; } }
+@media (max-width: 760px) {
+  .finale .finale-note { top: 18px; left: auto; right: 0; max-width: 74%; text-align: right; }
+  .finale .finale-link { width: auto; max-width: 78%; margin: 45px 0 0; font-size: 28px; line-height: 1.15; }
+}
+.project-story__panel--1 .project-art { background: var(--warm-beige); color: var(--soft-charcoal); }
+.project-story__panel--2 .project-art { background: var(--deep-burgundy); color: var(--ivory-cream); }
+.project-story__panel--3 .project-art { background: var(--ivory-cream); color: var(--classic-burgundy); }
+@media (max-width: 760px) {
+  .dock-links { display: flex; position: static; gap: 2px; padding: 0; border: 0; box-shadow: none; background: transparent; flex-direction: row; }
+  .dock-links a { min-width: 36px; min-height: 36px; padding: 8px; justify-content: center; }
+  .dock-links a span { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  .dock-links.open { position: absolute; top: 62px; left: 0; right: 0; z-index: 4; align-items: stretch; gap: 14px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 18px; background: color-mix(in srgb, var(--background), transparent 4%); box-shadow: 0 14px 35px var(--glass-shadow); flex-direction: column; }
+  .dock-links.open a { width: 100%; justify-content: flex-start; }
+  .dock-links.open a span { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; white-space: normal; }
+}
+.finale .finale-link > svg { width: 30px; height: 30px; margin-bottom: 2px; }
+@media (max-width: 760px) { .finale .finale-link > svg { width: 24px; height: 24px; } }
 
 /* Keep the entrance footage inside a safe vertical frame, including its still fallback. */
 .cinematic-experience .intro-screen--video{background:var(--surface);color:var(--foreground)}

@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 
 const screenshots = resolve(process.cwd(), "artifacts", "screenshots");
 mkdirSync(screenshots, { recursive: true });
+mkdirSync(resolve(screenshots, "visual-refinement-v2", "after"), { recursive: true });
 
 async function skipIntro(page: Page) {
   const intro = page.getByRole("region", { name: "Mukesh portfolio introduction" });
@@ -41,7 +42,7 @@ test("opening can be skipped and hands off to the approved hero assets", async (
   await expect(intro.locator(".intro-three-quarter")).toHaveCount(0);
   await page.getByRole("button", { name: /skip introduction/i }).click();
   await expect(intro).toBeHidden();
-  await expect(page.locator("#hero-title")).toHaveText("MUKESH.");
+  await expect(page.locator("#hero-title")).toHaveText("Mukesh.");
   await expect(page.locator(".dock-wrap")).toBeVisible();
   await expect.poll(() => page.locator(".entry-character img").evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
   await page.screenshot({ path: resolve(screenshots, "hero-1920x1080.png") });
@@ -146,6 +147,7 @@ test("pinned identity is reversible and themes persist while it is active", asyn
   await expect.poll(() => page.locator("html").evaluate((node) => node.classList.contains("dark"))).toBe(false);
   await themeButton.click(); // Light -> Dark, while pinned
   await expect(page.locator("html")).toHaveClass(/dark/);
+  await page.waitForTimeout(750);
   await expect.poll(() => page.evaluate(() => localStorage.getItem("theme"))).toBe("dark");
   await themeButton.click(); // Dark -> System
   await expect(page.locator(".theme-label")).toHaveText("system");
@@ -180,7 +182,6 @@ test("dock navigation, skill selection, and reversible horizontal projects work"
   await practice.press("Enter");
   await expect(practice).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator(".universe-center")).toContainText("INTELLIGENCE");
-
   const projectScene = page.locator("[data-project-story]");
   await projectScene.evaluate((node) => {
     const top = node.getBoundingClientRect().top + window.scrollY;
@@ -205,6 +206,23 @@ test("dock navigation, skill selection, and reversible horizontal projects work"
   await page.screenshot({ path: resolve(screenshots, "projects-reverse-1440x900.png") });
 });
 
+test("editorial section screenshots render in both themes", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await skipIntro(page);
+  for (const [selector, name] of [["#universe", "universe"], ["#journey", "journey"], [".beyond", "beyond"]] as const) {
+    await page.locator(selector).scrollIntoViewIfNeeded();
+    await page.screenshot({ path: resolve(screenshots, "visual-refinement-v2", "after", `${name}-light-1440x900.png`) });
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => localStorage.setItem("theme", "dark"));
+  await page.goto("/");
+  await skipIntro(page);
+  await expect(page.locator("html")).toHaveClass(/dark/);
+  await expect.poll(() => page.locator("html").evaluate((node) => getComputedStyle(node).getPropertyValue("--background").trim())).toBe("#401020");
+  await page.screenshot({ path: resolve(screenshots, "visual-refinement-v2", "after", "hero-dark-390x844.png") });
+});
+
 test("case studies and the glass comparison lab render", async ({ page }) => {
   const routes = [
     ["/projects/classygenz", "ClassyGenz"],
@@ -224,9 +242,20 @@ test("case studies and the glass comparison lab render", async ({ page }) => {
   await page.goto("/");
   await skipIntro(page);
   await page.locator("#contact").evaluate((node) => node.scrollIntoView({ block: "start", behavior: "instant" }));
-  const finaleTitle = page.getByRole("heading", { name: "LET'S TALK." });
+  await page.screenshot({ path: resolve(screenshots, "visual-refinement-v2", "after", "finale-light-1440x900.png") });
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await page.waitForTimeout(200);
+  const themeButton = page.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Change color theme" });
+  await themeButton.click();
+  await themeButton.click();
+  await expect(page.locator("html")).toHaveClass(/dark/);
+  await expect.poll(() => page.locator("html").evaluate((node) => getComputedStyle(node).getPropertyValue("--background").trim())).toBe("#401020");
+  await page.waitForTimeout(750);
+  await page.locator("#contact").evaluate((node) => node.scrollIntoView({ block: "start", behavior: "instant" }));
+  const finaleTitle = page.getByRole("heading", { name: "Let's talk." });
   await expect(finaleTitle).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Contact links" })).toHaveCount(0);
+  await page.screenshot({ path: resolve(screenshots, "visual-refinement-v2", "after", "finale-dark-1440x900.png") });
   const desktopFinale = await page.evaluate(() => {
     const note = document.querySelector(".finale-note")?.getBoundingClientRect();
     const title = document.querySelector(".finale-link")?.getBoundingClientRect();
@@ -239,7 +268,7 @@ test("case studies and the glass comparison lab render", async ({ page }) => {
   await page.screenshot({ path: resolve(screenshots, "finale-1440x900.png") });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.locator("#contact").evaluate((node) => node.scrollIntoView({ block: "start", behavior: "instant" }));
-  await expect(page.getByRole("heading", { name: "LET'S TALK." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Let's talk." })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Contact links" })).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
   await page.screenshot({ path: resolve(screenshots, "finale-390x844.png") });
@@ -250,6 +279,13 @@ test("mobile dock opens and navigates by keyboard and touch-sized controls", asy
   await page.goto("/");
   await skipIntro(page);
   const navigation = page.getByRole("navigation", { name: "Main navigation" });
+  const themeButton = navigation.getByRole("button", { name: "Change color theme" });
+  await themeButton.click();
+  await page.waitForTimeout(750);
+  await themeButton.click();
+  await expect(page.locator("html")).toHaveClass(/dark/);
+  await expect.poll(() => page.locator("html").evaluate((node) => getComputedStyle(node).getPropertyValue("--background").trim())).toBe("#401020");
+  await page.waitForTimeout(750);
   const menuButton = navigation.getByRole("button", { name: "Open menu" });
   await expect(menuButton).toBeVisible();
   await menuButton.click();
