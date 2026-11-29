@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ScrollTrigger } from "@/lib/gsap";
 import type { CinematicMediaAsset, PortraitRole } from "@/data/assets";
 import { portraitRegistry } from "@/data/assets";
@@ -15,9 +15,10 @@ type Props = {
   placeholderLabel: string;
   fallbackAsset?: CinematicMediaAsset;
   playOnVisible?: boolean;
+  onPlaybackFailure?: () => void;
 };
 
-function VideoSurface({ asset, className, priority, reducedMotion, fallbackAsset, alt, placeholderLabel, playOnVisible }: {
+function VideoSurface({ asset, className, priority, reducedMotion, fallbackAsset, alt, placeholderLabel, playOnVisible, onPlaybackFailure }: {
   asset: Extract<CinematicMediaAsset, { kind: "video" }>;
   className: string;
   priority: boolean;
@@ -26,14 +27,30 @@ function VideoSurface({ asset, className, priority, reducedMotion, fallbackAsset
   alt?: string;
   placeholderLabel: string;
   playOnVisible: boolean;
+  onPlaybackFailure?: () => void;
 }) {
   const video = useRef<HTMLVideoElement>(null);
   const pendingSeek = useRef<number | null>(null);
+  const startupTimer = useRef<number | null>(null);
+  const failureReported = useRef(false);
   const [failed, setFailed] = useState(false);
+  const reportFailure = useCallback(() => {
+    if (failureReported.current) return;
+    failureReported.current = true;
+    setFailed(true);
+    onPlaybackFailure?.();
+  }, [onPlaybackFailure]);
 
   useEffect(() => {
     const node = video.current;
     if (!node || reducedMotion) return;
+    let disposed = false;
+    const clearStartupTimer = () => {
+      if (startupTimer.current !== null) window.clearTimeout(startupTimer.current);
+      startupTimer.current = null;
+    };
+    const onPlaying = () => clearStartupTimer();
+    node.addEventListener("playing", onPlaying);
     if (asset.scrollControlled) {
       const host = node.parentElement;
       if (!host) return;
@@ -51,29 +68,39 @@ function VideoSurface({ asset, className, priority, reducedMotion, fallbackAsset
         },
       });
       return () => {
+        disposed = true;
+        clearStartupTimer();
+        node.removeEventListener("playing", onPlaying);
         trigger.kill();
         if (pendingSeek.current !== null) cancelAnimationFrame(pendingSeek.current);
       };
     }
-    const play = () => void node.play().catch(() => {
-      // The poster remains as a graceful fallback when the browser blocks autoplay.
-    });
+    const play = () => {
+      clearStartupTimer();
+      startupTimer.current = window.setTimeout(() => {
+        if (node.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) reportFailure();
+      }, asset.startupTimeoutMs ?? 2200);
+      void node.play().catch((error: unknown) => {
+        if (disposed || (error instanceof DOMException && error.name === "AbortError")) return;
+        reportFailure();
+      });
+    };
     if (!playOnVisible) {
       play();
-      return () => node.pause();
+      return () => { disposed = true; clearStartupTimer(); node.removeEventListener("playing", onPlaying); node.pause(); };
     }
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) play();
       else node.pause();
     }, { threshold: 0.2 });
     observer.observe(node);
-    return () => { observer.disconnect(); node.pause(); };
-  }, [asset.scrollControlled, playOnVisible, reducedMotion]);
+    return () => { disposed = true; clearStartupTimer(); observer.disconnect(); node.removeEventListener("playing", onPlaying); node.pause(); };
+  }, [asset.scrollControlled, asset.startupTimeoutMs, failed, playOnVisible, reducedMotion, reportFailure]);
 
   if (failed && fallbackAsset) return <CinematicMedia asset={fallbackAsset} className={className} placeholderLabel={placeholderLabel} alt={alt} />;
   return <div className={`cinematic-media ${className}`} role="img" aria-label={asset.alt || alt || "Cinematic character video"} data-reduced-motion={reducedMotion || undefined} data-media-kind="video" data-media-fallback={failed || undefined}>
     <Image src={asset.poster} alt="" fill sizes="(max-width: 700px) 90vw, 60vw" className="cinematic-media__poster" priority={priority} />
-      <video ref={video} className="cinematic-media__video" poster={asset.poster} playsInline muted autoPlay={false} loop={!asset.scrollControlled && !reducedMotion} preload={priority ? "auto" : "metadata"} aria-hidden="true" onPlaying={(event) => { event.currentTarget.dataset.playing = "true"; }} onSeeked={(event) => { event.currentTarget.dataset.playing = "true"; }} onError={() => setFailed(true)}>
+      <video ref={video} className="cinematic-media__video" poster={asset.poster} playsInline muted autoPlay={false} loop={asset.loop === true && !reducedMotion} preload={priority ? "auto" : "metadata"} aria-hidden="true" onPlaying={(event) => { event.currentTarget.dataset.playing = "true"; }} onSeeked={(event) => { event.currentTarget.dataset.playing = "true"; }} onError={reportFailure}>
       {asset.sources?.length ? asset.sources.map((source) => <source key={source.src} src={source.src} type={source.type} />) : <source src={asset.src} />}
     </video>
   </div>;
@@ -164,7 +191,7 @@ function SequenceCanvas({ asset, className }: { asset: Extract<CinematicMediaAss
   </div>;
 }
 
-export function CinematicMedia({ asset, portraitRole, alt, priority = false, className = "", placeholderLabel, fallbackAsset, playOnVisible = false }: Props) {
+export function CinematicMedia({ asset, portraitRole, alt, priority = false, className = "", placeholderLabel, fallbackAsset, playOnVisible = false, onPlaybackFailure }: Props) {
   const reducedMotion = useSyncExternalStore(
     (notify) => {
       const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -184,7 +211,7 @@ export function CinematicMedia({ asset, portraitRole, alt, priority = false, cla
   </div>;
 
   if (selected.kind === "sequence") return <SequenceCanvas asset={selected} className={className} />;
-  if (selected.kind === "video") return <VideoSurface asset={selected} className={className} priority={priority} reducedMotion={reducedMotion} fallbackAsset={fallbackAsset} alt={alt} placeholderLabel={placeholderLabel} playOnVisible={playOnVisible} />;
+  if (selected.kind === "video") return <VideoSurface asset={selected} className={className} priority={priority} reducedMotion={reducedMotion} fallbackAsset={fallbackAsset} alt={alt} placeholderLabel={placeholderLabel} playOnVisible={playOnVisible} onPlaybackFailure={onPlaybackFailure} />;
   return <div className={`cinematic-media ${className}`}>
     <Image src={selected.src} alt={selected.alt || alt || "Mukesh"} fill sizes="(max-width: 700px) 90vw, 60vw" priority={priority} className="cinematic-media__image" />
   </div>;
