@@ -41,26 +41,14 @@ function VideoSurface({ asset, className, priority, reducedMotion, fallbackAsset
     onPlaybackFailure?.();
   }, [onPlaybackFailure]);
 
-  const reportFailure = useCallback(() => {
-    if (failureReported.current) return;
-    failureReported.current = true;
-    setFailed(true);
-    onPlaybackFailure?.();
-  }, [onPlaybackFailure]);
-
   useEffect(() => {
     const node = video.current;
     if (!node || reducedMotion) return;
     let disposed = false;
-<<<<<<< HEAD
     const clearStartupTimer = () => {
       if (startupTimer.current !== null) window.clearTimeout(startupTimer.current);
       startupTimer.current = null;
     };
-    const onPlaying = () => clearStartupTimer();
-    node.addEventListener("playing", onPlaying);
-=======
->>>>>>> master
     if (asset.scrollControlled) {
       const host = node.parentElement;
       if (!host) return;
@@ -80,20 +68,12 @@ function VideoSurface({ asset, className, priority, reducedMotion, fallbackAsset
       return () => {
         disposed = true;
         clearStartupTimer();
-        node.removeEventListener("playing", onPlaying);
         trigger.kill();
         if (pendingSeek.current !== null) cancelAnimationFrame(pendingSeek.current);
       };
     }
-<<<<<<< HEAD
-=======
-    const clearStartupTimer = () => {
-      if (startupTimer.current !== null) window.clearTimeout(startupTimer.current);
-      startupTimer.current = null;
-    };
     const onPlaying = () => clearStartupTimer();
     node.addEventListener("playing", onPlaying);
->>>>>>> master
     const play = () => {
       clearStartupTimer();
       startupTimer.current = window.setTimeout(() => {

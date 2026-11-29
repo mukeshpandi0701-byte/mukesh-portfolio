@@ -119,7 +119,6 @@
 .finale .finale-rooftop:after{background:linear-gradient(90deg,#111 0%,rgba(17,17,17,.12) 52%,rgba(17,17,17,.08) 100%)}
 .finale .finale-character{display:none}
 
-<<<<<<< HEAD
 /* Visual refinement v2: editorial type scale and theme-aware glass surfaces. */
 body { font-family: var(--sans); }
 :root, :root.dark { --serif: var(--font-display), Georgia, serif; --sans: var(--font-body), Arial, sans-serif; }
@@ -269,23 +268,6 @@ body { font-family: var(--sans); }
 }
 .finale .finale-link > svg { width: 30px; height: 30px; margin-bottom: 2px; }
 @media (max-width: 760px) { .finale .finale-link > svg { width: 24px; height: 24px; } }
-=======
-/* Typography refinements: preserve the editorial contrast while opening up crowded display type. */
-.cinematic-experience .entry-title{letter-spacing:var(--tracking-display)}
-.identity-title{letter-spacing:-.06em}
-.identity-title em{letter-spacing:var(--tracking-editorial)}
-.project-story__title{letter-spacing:var(--tracking-editorial);text-wrap:balance}
-.beyond h2{letter-spacing:-.065em;text-wrap:balance}
-.finale .finale-note{top:0;left:0;right:auto;max-width:280px;text-align:left;line-height:1.45}
-.finale .finale-link{font-size:clamp(92px,15vw,210px);letter-spacing:var(--tracking-display);margin-top:90px}
-@media(max-width:760px){
- .cinematic-experience .entry-title{letter-spacing:var(--tracking-display)}
- .project-story__title{letter-spacing:-.035em}
- .finale .finale-note{top:auto;right:auto;left:0;bottom:8px;width:min(33vw,132px);max-width:132px;font-size:11px;line-height:1.4;text-align:left}
- .finale .finale-note br{display:none}
- .finale .finale-link{max-width:100%;margin:48px 0 0;font-size:clamp(68px,19vw,82px);line-height:.82;letter-spacing:-.065em}
- .finale .finale-rooftop{right:-5%;width:65%}
-}
 
 /* Keep the entrance footage inside a safe vertical frame, including its still fallback. */
 .cinematic-experience .intro-screen--video{background:var(--surface);color:var(--foreground)}
@@ -302,4 +284,3 @@ body { font-family: var(--sans); }
  .cinematic-experience .intro-screen--video .intro-video .cinematic-media__poster,
  .cinematic-experience .intro-screen--video .intro-video .cinematic-media__video{object-fit:contain}
 }
->>>>>>> master
